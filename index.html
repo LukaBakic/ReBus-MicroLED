@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- =========================
+       META & TITLE
+  ========================== -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MicroLED & MicroLED+</title>
+
+  <!-- =========================
+       GLOBAL STYLES
+  ========================== -->
+  <style>
+    :root {
+      --bg-main: #050814;
+      --bg-alt: #070b18;
+      --bg-card: rgba(15, 25, 45, 0.78);
+      --bg-card-soft: rgba(18, 30, 55, 0.6);
+      --accent: #4fd2ff;
+      --accent-soft: rgba(79, 210, 255, 0.2);
+      --accent-strong: #7af0ff;
+      --text-main: #f5f7ff;
+      --text-soft: #a9b3d9;
+      --text-muted: #6f7aa5;
+      --border-soft: rgba(255, 255, 255, 0.08);
+      --shadow-soft: 0 24px 60px rgba(0, 0, 0, 0.65);
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+      --blur-strong: 26px;
+      --blur-soft: 18px;
+      --transition-fast: 0.18s ease-out;
+      --transition-med: 0.28s ease-out;
+      --transition-slow: 0.45s ease-out;
+      --font-main: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-main);
+      background: radial-gradient(circle at top, #10172f 0, #050814 55%, #02030a 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =========================
+       BACKGROUND ORNAMENTS
+    ========================== */
+
+    .bg-orbit {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -2;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(79, 210, 255, 0.18), transparent 55%),
+        radial-gradient(circle at 90% 20%, rgba(122, 240, 255, 0.16), transparent 55%),
+        radial-gradient(circle at 15% 80%, rgba(79, 210, 255, 0.12), transparent 55%);
+      opacity: 0.9;
+    }
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 80px 80px;
+      mix-blend-mode: soft-light;
+      opacity: 0.4;
+    }
+
+    /* =========================
+       LAYOUT
+    ========================== */
+
+    .page {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .max-width {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* =========================
+       NAVBAR
+    ========================== */
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(18px);
+      background: linear-gradient(
+        to bottom,
+        rgba(5, 8, 20, 0.96),
+        rgba(5, 8, 20, 0.88),
+        transparent
+      );
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-logo-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 10px;
+      background: radial-gradient(circle at 30% 20%, #ffffff, #4fd2ff 40%, #050814 100%);
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.12),
+        0 10px 30px rgba(0, 0, 0, 0.7);
+    }
+
+    .nav-logo-text {
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      color: var(--text-soft);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 0.9rem;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-soft);
+      padding: 6px 10px;
+      border-radius: 999px;
+      transition: color var(--transition-fast), background var(--transition-fast),
+        transform var(--transition-fast);
+    }
+
+    .nav-links a:hover {
+      color: var(--accent);
+      background: rgba(79, 210, 255, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .nav-cta {
+      padding: 7px 16px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(79, 210, 255, 0.6);
+      background: radial-gradient(circle at top left, rgba(79, 210, 255, 0.25), transparent);
+      color: var(--accent-strong);
+      font-size: 0.85rem;
+      text-decoration: none;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: background var(--transition-med), transform var(--transition-fast),
+        box-shadow var(--transition-med);
+      box-shadow: 0 0 0 1px rgba(79, 210, 255, 0.2);
+    }
+
+    .nav-cta:hover {
+      background: radial-gradient(circle at top left, rgba(79, 210, 255, 0.4), transparent);
+      transform: translateY(-1px);
+      box-shadow:
+        0 0 0 1px rgba(79, 210, 255, 0.4),
+        0 16px 40px rgba(0, 0, 0, 0.8);
+    }
+
+    /* =========================
+       HERO
+    ========================== */
+
+    .hero {
+      padding: 80px 0 70px;
+    }
+
+    .hero-inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 40px;
+      align-items: center;
+    }
+
+    @media (max-width: 900px) {
+      .hero-inner {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .hero-kicker {
+      font-size: 0.85rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent-strong);
+      margin-bottom: 14px;
+    }
+
+    .hero-title {
+      font-size: clamp(2.6rem, 4vw, 3.4rem);
+      line-height: 1.05;
+      margin-bottom: 18px;
+    }
+
+    .hero-title span {
+      background: linear-gradient(120deg, #ffffff, #7af0ff);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 1rem;
+      color: var(--text-soft);
+      max-width: 480px;
+      line-height: 1.7;
+      margin-bottom: 26px;
+    }
+
+    .hero-slogan {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 30px;
+    }
+
+    .hero-slogan strong {
+      color: var(--accent-strong);
+      font-weight: 500;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+
+    .btn-primary {
+      padding: 10px 22px;
+      border-radius: var(--radius-pill);
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(135deg, #4fd2ff, #7af0ff);
+      color: #050814;
+      font-weight: 600;
+      font-size: 0.95rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.12),
+        0 18px 40px rgba(0, 0, 0, 0.85);
+      transition: transform var(--transition-fast), box-shadow var(--transition-med),
+        filter var(--transition-fast);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.18),
+        0 24px 60px rgba(0, 0, 0, 0.9);
+    }
+
+    .btn-ghost {
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(10, 16, 32, 0.7);
+      color: var(--text-soft);
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background var(--transition-med), border-color var(--transition-med),
+        color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(15, 24, 48, 0.9);
+      border-color: rgba(79, 210, 255, 0.5);
+      color: var(--accent-strong);
+      transform: translateY(-1px);
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .hero-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 20%, #ffffff, #4fd2ff);
+      box-shadow: 0 0 0 4px rgba(79, 210, 255, 0.18);
+    }
+
+    /* =========================
+       HERO VISUAL
+    ========================== */
+
+    .hero-visual {
+      position: relative;
+      min-height: 260px;
+    }
+
+    .hero-card {
+      position: relative;
+      border-radius: var(--radius-lg);
+      background: radial-gradient(circle at top left, rgba(79, 210, 255, 0.18), transparent),
+        radial-gradient(circle at bottom right, rgba(122, 240, 255, 0.16), transparent),
+        rgba(10, 16, 32, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: var(--shadow-soft);
+      padding: 20px 20px 18px;
+      overflow: hidden;
+      backdrop-filter: blur(var(--blur-strong));
+    }
+
+    .hero-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .hero-card-title {
+      font-size: 0.9rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-soft);
+    }
+
+    .hero-card-pill {
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(79, 210, 255, 0.6);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent-strong);
+      background: rgba(5, 10, 24, 0.9);
+    }
+
+    .hero-screen {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: radial-gradient(circle at 10% 0%, #ffffff, #7af0ff 30%, #050814 100%);
+      aspect-ratio: 16 / 9;
+      margin-bottom: 14px;
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.9),
+        0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+
+    .hero-screen-overlay {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(5, 8, 20, 0.1), transparent 55%),
+        radial-gradient(circle at 80% 90%, rgba(5, 8, 20, 0.2), transparent 55%);
+      mix-blend-mode: soft-light;
+    }
+
+    .hero-screen-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 12px 12px;
+      opacity: 0.4;
+      mix-blend-mode: soft-light;
+    }
+
+    .hero-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-soft);
+    }
+
+    .hero-card-footer span strong {
+      color: #ffffff;
+      font-weight: 500;
+    }
+
+    .hero-chip {
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(5, 10, 24, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .hero-orbit-ring {
+      position: absolute;
+      inset: -40px;
+      border-radius: 999px;
+      border: 1px dashed rgba(122, 240, 255, 0.18);
+      pointer-events: none;
+    }
+
+    .hero-orbit-glow {
+      position: absolute;
+      inset: 40px;
+      border-radius: 999px;
+      border: 1px solid rgba(79, 210, 255, 0.12);
+      box-shadow: 0 0 40px rgba(79, 210, 255, 0.18);
+      pointer-events: none;
+    }
+
+    /* =========================
+       SECTION WRAPPER
+    ========================== */
+
+    .section {
+      padding: 40px 0 60px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 26px;
+    }
+
+    .section-kicker {
+      font-size: 0.8rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent-strong);
+    }
+
+    .section-title {
+      font-size: 1.6rem;
+    }
+
+    .section-subtitle {
+      font-size: 0.95rem;
+      color: var(--text-soft);
+      max-width: 520px;
+    }
+
+    /* =========================
+       PRODUCT GRID
+    ========================== */
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .product-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .product-card {
+      position: relative;
+      border-radius: var(--radius-lg);
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-soft);
+      padding: 18px 18px 20px;
+      overflow: hidden;
+      backdrop-filter: blur(var(--blur-soft));
+      transition: transform var(--transition-med), box-shadow var(--transition-med),
+        border-color var(--transition-med), background var(--transition-med);
+    }
+
+    .product-card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: radial-gradient(circle at top, rgba(79, 210, 255, 0.18), transparent 55%);
+      opacity: 0;
+      transition: opacity var(--transition-slow);
+      pointer-events: none;
+    }
+
+    .product-card:hover {
+      transform: translateY(-4px);
+      box-shadow:
+        0 26px 70px rgba(0, 0, 0, 0.9),
+        0 0 0 1px rgba(79, 210, 255, 0.18);
+      border-color: rgba(79, 210, 255, 0.4);
+      background: rgba(10, 18, 36, 0.96);
+    }
+
+    .product-card:hover::before {
+      opacity: 1;
+    }
+
+    .product-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .product-name {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .product-tag {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-soft);
+      background: rgba(5, 10, 24, 0.9);
+    }
+
+    .product-body {
+      font-size: 0.9rem;
+      color: var(--text-soft);
+      line-height: 1.7;
+      margin-bottom: 14px;
+    }
+
+    .product-specs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 16px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .product-spec-label {
+      color: var(--text-soft);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 2px;
+    }
+
+    .product-spec-value {
+      font-size: 0.86rem;
+      color: var(--text-main);
+    }
+
+    .product-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .product-pill {
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(5, 10, 24, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-soft);
+    }
+
+    .product-link {
+      text-decoration: none;
+      color: var(--accent-strong);
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 0;
+    }
+
+    .product-link span {
+      font-size: 1rem;
+      transform: translateY(1px);
+    }
+
+    /* =========================
+       COMPARISON SECTION
+    ========================== */
+
+    .comparison {
+      border-radius: var(--radius-lg);
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border-soft);
+      padding: 20px 18px 22px;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(var(--blur-soft));
+      margin-top: 10px;
+    }
+
+    .comparison-title {
+      font-size: 1rem;
+      margin-bottom: 10px;
+    }
+
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 18px;
+      font-size: 0.85rem;
+      color: var(--text-soft);
+    }
+
+    @media (max-width: 700px) {
+      .comparison-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .comparison-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .comparison-value-1 {
+      color: var(--text-main);
+    }
+
+    .comparison-value-2 {
+      color: var(--accent-strong);
+    }
+
+    /* =========================
+       FOOTER
+    ========================== */
+
+    .footer {
+      padding: 30px 0 40px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      margin-top: 40px;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .footer-links a {
+      text-decoration: none;
+      color: var(--text-muted);
+      transition: color var(--transition-fast);
+    }
+
+    .footer-links a:hover {
+      color: var(--accent-strong);
+    }
+
+    /* =========================
+       SCROLL REVEAL (LIGHT)
+    ========================== */
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-orbit"></div>
+  <div class="bg-grid"></div>
+
+  <div class="page">
+    <!-- =========================
+         NAVBAR
+    ========================== -->
+    <header class="nav">
+      <div class="max-width nav-inner">
+        <div class="nav-logo">
+          <div class="nav-logo-mark"></div>
+          <div class="nav-logo-text">ReBus Display</div>
+        </div>
+        <nav class="nav-links">
+          <a href="#hero">Overview</a>
+          <a href="#microled">MicroLED</a>
+          <a href="#microledplus">MicroLED+</a>
+          <a href="#compare">Compare</a>
+          <a href="#footer" class="nav-cta">View details</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- =========================
+         HERO
+    ========================== -->
+    <main id="hero" class="hero">
+      <div class="max-width hero-inner">
+        <div class="hero-copy reveal">
+          <div class="hero-kicker">Display architecture</div>
+          <h1 class="hero-title">
+            MicroLED<span>+</span><br />
+            <span>Micro pixels, big picture.</span>
+          </h1>
+          <p class="hero-subtitle">
+            A new generation of MicroLED displays, engineered for precision, clarity, and longevity.
+            MicroLED and MicroLED+ work together to define the future of cinematic viewing.
+          </p>
+          <p class="hero-slogan">
+            <strong>Micro pixels, big picture.</strong> Every frame, every highlight, every shadow —
+            rendered with structural precision.
+          </p>
+          <div class="hero-actions">
+            <button class="btn-primary" onclick="scrollToSection('microledplus')">
+              Explore MicroLED+
+            </button>
+            <button class="btn-ghost" onclick="scrollToSection('microled')">
+              Learn about MicroLED
+            </button>
+          </div>
+          <div class="hero-meta">
+            <div class="hero-meta-item">
+              <div class="hero-dot"></div>
+              <span>Powered by ReBus MicroCore A7</span>
+            </div>
+            <div class="hero-meta-item">
+              <div class="hero-dot"></div>
+              <span>Designed for Fusion-Class displays</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual reveal">
+          <div class="hero-orbit-ring"></div>
+          <div class="hero-orbit-glow"></div>
+          <div class="hero-card">
+            <div class="hero-card-header">
+              <div class="hero-card-title">MicroLED+ Panel</div>
+              <div class="hero-card-pill">Flagship</div>
+            </div>
+            <div class="hero-screen">
+              <div class="hero-screen-overlay"></div>
+              <div class="hero-screen-grid"></div>
+            </div>
+            <div class="hero-card-footer">
+              <span>Peak brightness: <strong>4000 nits</strong></span>
+              <div class="hero-chip">MicroCore A7</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- =========================
+         MICROLED SECTION
+    ========================== -->
+    <section id="microled" class="section">
+      <div class="max-width">
+        <div class="section-header reveal">
+          <div class="section-kicker">MicroLED series</div>
+          <h2 class="section-title">Foundational precision, pixel by pixel.</h2>
+          <p class="section-subtitle">
+            The MicroLED series is built for pure, uncompromising clarity. It lays the groundwork
+            for the next generation of displays, with pixel-level control and exceptional brightness.
+          </p>
+        </div>
+
+        <div class="product-grid">
+          <!-- Product 1 -->
+          <article class="product-card reveal">
+            <div class="product-header">
+              <h3 class="product-name">ReBus MicroLED S1</h3>
+              <div class="product-tag">Core model</div>
+            </div>
+            <p class="product-body">
+              The S1 introduces the ReBus MicroLED platform with precise pixel control, deep contrast,
+              and a clean, minimal design language. Ideal for living rooms and dedicated media spaces
+              where reliability and clarity matter most.
+            </p>
+            <div class="product-specs">
+              <div>
+                <div class="product-spec-label">Panel type</div>
+                <div class="product-spec-value">MicroLED (Standard)</div>
+              </div>
+              <div>
+                <div class="product-spec-label">Peak brightness</div>
+                <div class="product-spec-value">2000 nits</div>
+              </div>
+              <div>
+                <div class="product-spec-label">Refresh rate</div>
+                <div class="product-spec-value">120 Hz</div>
+              </div>
+              <div>
+                <div class="product-spec-label">Sizes</div>
+                <div class="product-spec-value">55", 65", 75"</div>
+              </div>
+            </div>
+            <div class="product-footer">
+              <div class="product-pill">Designed for everyday cinematic use</div>
+              <a href="#compare" class="product-link">
+                Compare <span>↗</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- Product 2 -->
+          <article class="product-card reveal">
+            <div class="product-header">
+              <h3 class="product-name">ReBus MicroLED S2</h3>
+              <div class="product-tag">Performance</div>
+            </div>
+            <p class="product-body">
+              The S2 refines the MicroLED experience with enhanced motion clarity and improved
+              uniformity. Built for fast-paced content, it delivers smooth playback without
+              sacrificing contrast or color stability.
+            </p>
+            <div class="product-specs">
+              <div>
+                <div class="product-spec-label">Panel type</div>
+                <div class="product-spec-value">MicroLED (Enhanced)</div>
+              </div>
+              <div>
+                <div class="product-spec-label">Peak brightness</div>
+                <div class="product-spec-value">2500 nits</div>
+              </div>
+              <div>
+                <div class="product-spec-label">Refresh rate</div>
+                <div class="product-spec-value">144 Hz</div>
+              </div>
+              <div>
+                <div class="product-spec-label">Sizes</div>
+                <div class="product-spec-value">65", 75", 85"</div>
+              </div>
+            </div>
+            <div class="product-footer">
+              <div class="product-pill">Optimized for motion and clarity</div>
+              <a href="#compare" class="product-link">
+                Compare <span>↗</span>
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================
+         MICROLED+ SECTION
+    ========================== -->
+    <section id="microledplus" class="section">
+      <div class="max-width">
+        <div class="section-header reveal">
+          <div class="section-kicker">MicroLED+ series</div>
+          <h2 class="section-title">MicroLED, taken to its logical extreme.</h2>
+          <p class="section-subtitle">
+            MicroLED+ is built around a new display architecture that pushes brightness, color
+            precision, and structural control further than ever before. Paired with the ReBus
+            MicroCore A7 processor, it unlocks a new class of viewing experience.
+          </p>
+        </div>
+
+        <div class="product-grid">
+          <!-- Product 3 -->
+          <article class="product-card reveal">
+            <div class="product-header">
+              <h3 class="product-name">ReBus MicroLED+ X1</h3>
+              <div class="product-tag">Next-gen</div>
+            </div>
+            <p class="product-body">
+              The X1 is the entry point into the MicroLED+ family. It combines ultra-fine pixel
+              control with advanced color management, delivering a display that feels both precise
+              and effortless. Ideal for high-end home cinema setups.
+            </p>
+            <div class="product-specs">
+              <div>
+                <div class="product-spec-label">Panel type</div>
+                <div class="product-spec-value">MicroLED+</div>
+              </div>
+              <div>
+                <div class="product-spec-label">Peak brightness</div>
+                <div class="product-spec-value">3000 nits</div>
+              </div>
+              <div>
+                <div class="product-spec-label">Processor</div>
+                <div class="product-spec-value">ReBus MicroCore A7</div>
+              </div>
+              <div>
+                <div class="product-spec-label">Sizes</div>
+                <div class="product-spec-value">65", 75", 85"</div>
+              </div>
+            </div>
+            <div class="product-footer">
+              <div class="product-pill">Micro pixels, big picture</div>
+              <a href="#compare" class="product-link">
+                Compare <span>↗</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- Product 4 -->
+          <article class="product-card reveal">
+            <div class="product-header">
+              <h3 class="product-name">ReBus MicroLED+ X2</h3>
+              <div class="product-tag">Flagship</div>
+            </div>
+            <p class="product-body">
+              The X2 represents the pinnacle of the MicroLED+ lineup. With extreme peak brightness,
+              refined structural control, and advanced processing, it is designed for environments
+              where every frame must look intentional, controlled, and impossibly clean.
+            </p>
+            <div class="product-specs">
+              <div>
+                <div class="product-spec-label">Panel type</div>
+                <div class="product-spec-value">MicroLED+ (Flagship)</div>
+              </div>
+              <div>
+                <div class="product-spec-label">Peak brightness</div>
+                <div class="product-spec-value">4000 nits</div>
+              </div>
+              <div>
+                <div class="product-spec-label">Processor</div>
+                <div class="product-spec-value">ReBus MicroCore A7 (Tuned)</div>
+              </div>
+              <div>
+                <div class="product-spec-label">Sizes</div>
+                <div class="product-spec-value">75", 85", 98"</div>
+              </div>
+            </div>
+            <div class="product-footer">
+              <div class="product-pill">Engineered for flagship installations</div>
+              <a href="#compare" class="product-link">
+                Compare <span>↗</span>
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================
+         COMPARISON SECTION
+    ========================== -->
+    <section id="compare" class="section">
+      <div class="max-width">
+        <div class="section-header reveal">
+          <div class="section-kicker">MicroLED vs MicroLED+</div>
+          <h2 class="section-title">Two series. One philosophy.</h2>
+          <p class="section-subtitle">
+            Both MicroLED and MicroLED+ are built on the same core principles: precision, longevity,
+            and clarity. The difference lies in how far each series pushes the architecture.
+          </p>
+        </div>
+
+        <div class="comparison reveal">
+          <h3 class="comparison-title">At a glance</h3>
+          <div class="comparison-grid">
+            <div>
+              <div class="comparison-label">Panel family</div>
+              <div class="comparison-value-1">MicroLED S1 / S2</div>
+              <div class="comparison-value-2">MicroLED+ X1 / X2</div>
+            </div>
+            <div>
+              <div class="comparison-label">Peak brightness</div>
+              <div class="comparison-value-1">Up to 2500 nits</div>
+              <div class="comparison-value-2">Up to 4000 nits</div>
+            </div>
+            <div>
+              <div class="comparison-label">Processing</div>
+              <div class="comparison-value-1">ReBus Core display engine</div>
+              <div class="comparison-value-2">ReBus MicroCore A7</div>
+            </div>
+            <div>
+              <div class="comparison-label">Use case</div>
+              <div class="comparison-value-1">Everyday cinematic viewing</div>
+              <div class="comparison-value-2">Flagship, reference-level setups</div>
+            </div>
+            <div>
+              <div class="comparison-label">Motion handling</div>
+              <div class="comparison-value-1">Up to 144 Hz</div>
+              <div class="comparison-value-2">Up to 144 Hz with advanced tuning</div>
+            </div>
+            <div>
+              <div class="comparison-label">Design intent</div>
+              <div class="comparison-value-1">Clarity and reliability</div>
+              <div class="comparison-value-2">Maximum performance and control</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================
+         FOOTER
+    ========================== -->
+    <footer id="footer" class="footer">
+      <div class="max-width footer-inner">
+        <div>© 2026 ReBus Labs. MicroLED & MicroLED+ series.</div>
+        <div class="footer-links">
+          <a href="#hero">Back to top</a>
+          <a href="#microled">MicroLED</a>
+          <a href="#microledplus">MicroLED+</a>
+          <a href="#compare">Compare</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =========================
+       SCRIPTS
+  ========================== -->
+  <script>
+    // Smooth scroll helper for buttons
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    // Simple scroll reveal
+    const revealElements = document.querySelectorAll(".reveal");
+
+    function handleReveal() {
+      const triggerBottom = window.innerHeight * 0.9;
+      revealElements.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < triggerBottom) {
+          el.classList.add("visible");
+        }
+      });
+    }
+
+    window.addEventListener("scroll", handleReveal);
+    window.addEventListener("load", handleReveal);
+  </script>
+</body>
+</html>
